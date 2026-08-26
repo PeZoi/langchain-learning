@@ -1,358 +1,1274 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lộ Trình Học LangChain Thực Chiến</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LangChain & LangGraph E-learning — Chương 1 & 2</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
+    html,
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #0f172a;
-      color: #f8fafc;
+      background: #0b1020;
+      color: #e5e7eb;
+      font-family: Inter, system-ui, sans-serif
     }
 
-    .glass-panel {
-      background: rgba(30, 41, 59, 0.7);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    code,
+    pre {
+      font-family: "JetBrains Mono", ui-monospace, monospace
     }
 
-    .gradient-text {
-      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .glass {
+      background: rgba(17, 24, 39, .78);
+      backdrop-filter: blur(14px)
+    }
+
+    .lesson-btn.active {
+      background: rgba(59, 130, 246, .16);
+      border-left-color: #60a5fa;
+      color: #fff
+    }
+
+    .lesson-btn {
+      border-left: 3px solid transparent
+    }
+
+    .lesson-panel {
+      display: none
+    }
+
+    .lesson-panel.active {
+      display: block
+    }
+
+    .prose-tech h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 1.75rem 0 .75rem;
+      color: #fff
+    }
+
+    .prose-tech h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 1.2rem 0 .55rem;
+      color: #dbeafe
+    }
+
+    .prose-tech p {
+      color: #cbd5e1;
+      line-height: 1.75;
+      margin: .65rem 0
+    }
+
+    .prose-tech li {
+      color: #cbd5e1;
+      line-height: 1.7;
+      margin: .25rem 0
+    }
+
+    .callout {
+      border: 1px solid rgba(96, 165, 250, .22);
+      background: rgba(30, 41, 59, .5);
+      border-radius: 1rem;
+      padding: 1rem
+    }
+
+    .danger {
+      border-color: rgba(248, 113, 113, .25);
+      background: rgba(127, 29, 29, .15)
+    }
+
+    .success {
+      border-color: rgba(74, 222, 128, .25);
+      background: rgba(20, 83, 45, .15)
+    }
+
+    .code-wrap {
+      position: relative
+    }
+
+    .copy-btn {
+      position: absolute;
+      right: .75rem;
+      top: .65rem;
+      z-index: 2
+    }
+
+    pre[class*="language-"] {
+      border-radius: 1rem;
+      padding: 1.15rem;
+      overflow: auto;
+      max-height: 540px;
+      font-size: .88rem;
+      line-height: 1.6
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-      border-color: #818cf8;
-      color: #ffffff;
+      background: #2563eb;
+      color: white
     }
 
-    .step-card {
-      transition: all 0.3s ease;
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 40
     }
 
-    .step-card:hover {
-      transform: translateY(-4px);
-      border-color: #6366f1;
+    .scrollbar::-webkit-scrollbar {
+      width: 7px
+    }
+
+    .scrollbar::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 99px
     }
   </style>
 </head>
 
-<body class="min-h-screen pb-12">
-
-  <!-- Header Section -->
-  <header class="max-w-6xl mx-auto px-6 pt-12 pb-8 text-center">
-    <span
-      class="px-4 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 mb-4 inline-block">
-      <i class="fa-solid fa-graduation-cap mr-2"></i> Lộ Trình Học Lập Trình AI Thực Chiến
-    </span>
-    <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
-      Lộ Trình Học <span class="gradient-text">LangChain</span>
-    </h1>
-    <p class="text-slate-400 max-w-2xl mx-auto text-base md:text-lg">
-      Học chuẩn kiến trúc LangChain mới nhất kết hợp xây dựng dự án thực tế: <strong class="text-slate-200">Personal
-        Finance & Document AI Assistant</strong>.
-    </p>
-  </header>
-
-  <!-- Main Container -->
-  <main class="max-w-6xl mx-auto px-6">
-
-    <!-- Overview Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-      <div class="glass-panel p-6 rounded-2xl">
-        <div class="w-12 h-12 bg-sky-500/10 rounded-xl flex items-center justify-center text-sky-400 mb-4">
-          <i class="fa-solid fa-layer-group text-xl"></i>
-        </div>
-        <h3 class="font-bold text-lg mb-2">Kiến Trúc Mới Nhất</h3>
-        <p class="text-sm text-slate-400">Tập trung vào LCEL (LangChain Expression Language), Runnable, Pydantic
-          Structured Output và LangGraph thay vì các Class AgentExecutor legacy cũ.</p>
-      </div>
-      <div class="glass-panel p-6 rounded-2xl">
-        <div class="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-400 mb-4">
-          <i class="fa-solid fa-code-branch text-xl"></i>
-        </div>
-        <h3 class="font-bold text-lg mb-2">Học Qua Dự Án (Project-Based)</h3>
-        <p class="text-sm text-slate-400">Xây dựng từng module ứng dụng mỗi tuần: Phân loại giao dịch tài chính
-          $\rightarrow$ RAG hóa đơn/sách $\rightarrow$ Agent tự động hoá công việc.</p>
-      </div>
-      <div class="glass-panel p-6 rounded-2xl">
-        <div class="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-400 mb-4">
-          <i class="fa-solid fa-rocket text-xl"></i>
-        </div>
-        <h3 class="font-bold text-lg mb-2">Production Ready</h3>
-        <p class="text-sm text-slate-400">Tối ưu hóa performance, tích hợp LangSmith để giám sát (Observability),
-          tracing bug và chuẩn bị sẵn sàng đẩy ứng dụng lên Cloud.</p>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="flex flex-wrap gap-3 mb-8 justify-center">
-      <button onclick="switchTab('week1')" id="tab-week1"
-        class="tab-btn active px-6 py-3 rounded-xl border border-slate-700 font-semibold text-sm transition-all duration-300">
-        Tuần 1: Core & LCEL
-      </button>
-      <button onclick="switchTab('week2')" id="tab-week2"
-        class="tab-btn px-6 py-3 rounded-xl border border-slate-700 font-semibold text-sm text-slate-400 hover:text-white transition-all duration-300">
-        Tuần 2: Advanced RAG
-      </button>
-      <button onclick="switchTab('week3')" id="tab-week3"
-        class="tab-btn px-6 py-3 rounded-xl border border-slate-700 font-semibold text-sm text-slate-400 hover:text-white transition-all duration-300">
-        Tuần 3: LangGraph & Agents
-      </button>
-      <button onclick="switchTab('week4')" id="tab-week4"
-        class="tab-btn px-6 py-3 rounded-xl border border-slate-700 font-semibold text-sm text-slate-400 hover:text-white transition-all duration-300">
-        Tuần 4: LangSmith & UI Deploy
-      </button>
-    </div>
-
-    <!-- Tab Content Area -->
-    <div class="glass-panel p-8 rounded-3xl mb-12">
-
-      <!-- WEEK 1 -->
-      <div id="content-week1" class="tab-content space-y-8">
-        <div class="border-b border-slate-700/60 pb-6">
-          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Giai đoạn 1</span>
-          <h2 class="text-2xl font-bold mt-1">Tuần 1: Cốt Lõi LangChain Mới & LCEL</h2>
-          <p class="text-slate-400 text-sm mt-1">Nắm vững tư duy Pipe line (|) và Structured Output bằng Pydantic.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-4">
-            <h4 class="font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-book-open text-sky-400"></i> Nội Dung Lý Thuyết
-            </h4>
-            <ul class="space-y-2 text-sm text-slate-300">
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Cài đặt gói chuẩn: <code>langchain-core</code>, <code>langchain-openai</code>.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Hiểu về <strong>LCEL (LangChain Expression Language)</strong>: Cú pháp
-                  <code>chain = prompt | model | parser</code>.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Thao tác với <code>ChatPromptTemplate</code>, <code>MessagesPlaceholder</code>.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Trích xuất dữ liệu chuẩn bằng <code>with_structured_output(PydanticModel)</code>.</span>
-              </li>
-            </ul>
+<body>
+  <div class="min-h-screen flex">
+    <aside
+      class="w-[330px] shrink-0 bg-slate-950 border-r border-slate-800 h-screen sticky top-0 overflow-y-auto scrollbar">
+      <div class="p-5 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-600/20 flex items-center justify-center text-blue-400"><i
+              class="fa-solid fa-robot"></i></div>
+          <div>
+            <div class="font-extrabold">AI Engineering Academy</div>
+            <div class="text-xs text-slate-500">LangChain + LangGraph</div>
           </div>
+        </div>
+        <div class="mt-6">
+          <div class="flex justify-between text-xs mb-2"><span class="text-slate-400">Tiến độ khóa học</span><span
+              id="progressText">0%</span></div>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="progressBar" class="h-full bg-blue-500 transition-all" style="width:0%"></div>
+          </div>
+          <div id="countText" class="text-xs text-slate-500 mt-2">0 / 9 bài hoàn thành</div>
+        </div>
+      </div>
 
-          <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-            <h4 class="font-bold text-indigo-400 flex items-center gap-2 mb-3">
-              <i class="fa-solid fa-laptop-code"></i> Thực Hành Milestone 1
-            </h4>
-            <p class="text-xs text-slate-300 mb-3"><strong>Xây dựng Module: Smart Expense Parser</strong></p>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Viết một Chain nhận vào tin nhắn SMS/Bank notification (VD: <i>"Thanh toan 55k tai Highlands Coffee lúc
-                8h"</i>), tự động phân tích và trả về đối tượng JSON gồm: <code>amount</code>, <code>category</code>,
-              <code>vendor</code>, <code>transaction_type</code>.
-            </p>
-            <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-slate-400">
-              chain = prompt | llm.with_structured_output(ExpenseData)
+      <div class="p-4 space-y-5">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-500 font-bold mb-2">Tuần 1</div>
+          <div class="text-sm font-bold mb-2">LangChain v1 Core & LCEL</div>
+
+          <div class="space-y-2">
+            <div class="rounded-xl border border-slate-800 overflow-hidden">
+              <div class="px-3 py-2 bg-slate-900/70 text-xs text-slate-400 font-semibold">Chương 1 · Architecture &
+                Environment</div>
+              <label class="lesson-btn active flex items-center gap-3 px-3 py-3 cursor-pointer"
+                data-target="L1.1"><input type="checkbox" class="lesson-check" data-id="L1.1"><span class="text-sm">1.1
+                  LangChain v1 Architecture</span></label>
+              <label class="lesson-btn flex items-center gap-3 px-3 py-3 cursor-pointer" data-target="L1.2"><input
+                  type="checkbox" class="lesson-check" data-id="L1.2"><span class="text-sm">1.2 Python Env & API
+                  Keys</span></label>
+              <label class="lesson-btn flex items-center gap-3 px-3 py-3 cursor-pointer" data-target="L1.3"><input
+                  type="checkbox" class="lesson-check" data-id="L1.3"><span class="text-sm">1.3
+                  init_chat_model</span></label>
+              <label class="lesson-btn flex items-center gap-3 px-3 py-3 cursor-pointer" data-target="L1.4"><input
+                  type="checkbox" class="lesson-check" data-id="L1.4"><span class="text-sm">1.4 Config, Capabilities &
+                  Fallback</span></label>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 overflow-hidden">
+              <div class="px-3 py-2 bg-slate-900/70 text-xs text-slate-400 font-semibold">Chương 2 · LCEL & Runnable
+              </div>
+              <label class="lesson-btn flex items-center gap-3 px-3 py-3 cursor-pointer" data-target="L2.1"><input
+                  type="checkbox" class="lesson-check" data-id="L2.1"><span class="text-sm">2.1 Runnable & Pipe
+                  |</span></label>
+              <label class="lesson-btn flex items-center gap-3 px-3 py-3 cursor-pointer" data-target="L2.2"><input
+                  type="checkbox" class="lesson-check" data-id="L2.2"><span class="text-sm">2.2 Prompt & Message
+                  Placeholder</span></label>
+              <label class="lesson-btn flex items-center gap-3 px-3 py-3 cursor-pointer" data-target="L2.3"><input
+                  type="checkbox" class="lesson-check" data-id="L2.3"><span class="text-sm">2.3 invoke / batch /
+                  async</span></label>
+              <label class="lesson-btn flex items-center gap-3 px-3 py-3 cursor-pointer" data-target="L2.4"><input
+                  type="checkbox" class="lesson-check" data-id="L2.4"><span class="text-sm">2.4 stream /
+                  astream</span></label>
+              <label class="lesson-btn flex items-center gap-3 px-3 py-3 cursor-pointer" data-target="L2.5"><input
+                  type="checkbox" class="lesson-check" data-id="L2.5"><span class="text-sm">2.5 Output, Messages &
+                  Content Blocks</span></label>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- WEEK 2 -->
-      <div id="content-week2" class="tab-content hidden space-y-8">
-        <div class="border-b border-slate-700/60 pb-6">
-          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Giai đoạn 2</span>
-          <h2 class="text-2xl font-bold mt-1">Tuần 2: Advanced RAG Architecture</h2>
-          <p class="text-slate-400 text-sm mt-1">Xây dựng bộ tra cứu tri thức nâng cao chuẩn Production.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-4">
-            <h4 class="font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-book-open text-sky-400"></i> Nội Dung Lý Thuyết
-            </h4>
-            <ul class="space-y-2 text-sm text-slate-300">
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Tối ưu Chunking: Semantic Chunking & Parent-Document Retriever.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span><strong>Hybrid Search</strong>: Kết hợp BM25 (Keyword) + Vector Search (Chroma/Qdrant) bằng
-                  <code>EnsembleRetriever</code>.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Kỹ thuật <strong>RRF (Reciprocal Rank Fusion)</strong> & <strong>Reranking</strong> (sử dụng
-                  <code>bge-reranker</code> hoặc <code>CohereRerank</code>).</span>
-              </li>
-            </ul>
+        <div class="opacity-60">
+          <div class="text-[11px] uppercase tracking-wider text-slate-500 font-bold mb-2">Các tuần tiếp theo</div>
+          <div class="space-y-2 text-sm text-slate-500">
+            <div class="px-3 py-2 rounded-lg bg-slate-900/40">Tuần 2 · Advanced RAG</div>
+            <div class="px-3 py-2 rounded-lg bg-slate-900/40">Tuần 3 · Agents & LangGraph</div>
+            <div class="px-3 py-2 rounded-lg bg-slate-900/40">Tuần 4 · Observability & Production</div>
           </div>
+        </div>
+      </div>
+    </aside>
 
-          <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-            <h4 class="font-bold text-indigo-400 flex items-center gap-2 mb-3">
-              <i class="fa-solid fa-laptop-code"></i> Thực Hành Milestone 2
-            </h4>
-            <p class="text-xs text-slate-300 mb-3"><strong>Xây dựng Module: Financial Document Engine</strong></p>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Nạp tài liệu sao kê, hợp đồng tài chính PDF vào hệ thống. Sử dụng Hybrid Search + Reranker để khi người
-              dùng hỏi các chi tiết nhỏ (mã số, số tiền) hoặc ngữ nghĩa chung, hệ thống vẫn tra cứu chính xác 100%.
-            </p>
-            <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-slate-400">
-              ensemble_retriever = EnsembleRetriever(retrievers=[bm25, vectorstore])
+    <main class="flex-1 min-w-0">
+      <header class="sticky-top glass border-b border-slate-800 px-6 lg:px-10 py-4">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-blue-400 font-semibold">PERSONAL FINANCE & DOCUMENT AI ASSISTANT</div>
+            <h1 class="text-xl lg:text-2xl font-extrabold mt-1">LangChain & LangGraph — Chương 1 & 2</h1>
+          </div>
+          <div class="hidden md:flex items-center gap-2 text-xs text-slate-400"><i
+              class="fa-solid fa-calendar-check"></i> Kiến thức kiểm tra: 26/08/2026</div>
+        </div>
+      </header>
+
+      <div class="max-w-6xl mx-auto p-6 lg:p-10">
+        <div class="mb-8 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-5">
+          <div class="flex gap-4">
+            <div class="text-blue-400 text-xl mt-0.5"><i class="fa-solid fa-bullseye"></i></div>
+            <div>
+              <div class="font-bold text-white">Cách học</div>
+              <p class="text-sm text-slate-400 mt-1">Mỗi lesson đi theo chuỗi: Problem → Concept → Architecture → API →
+                Demo → Failure Modes → Evaluation → Project Integration.</p>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- WEEK 3 -->
-      <div id="content-week3" class="tab-content hidden space-y-8">
-        <div class="border-b border-slate-700/60 pb-6">
-          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Giai đoạn 3</span>
-          <h2 class="text-2xl font-bold mt-1">Tuần 3: Multi-Step Agents với LangGraph</h2>
-          <p class="text-slate-400 text-sm mt-1">Chuyển đổi sang kiến trúc Agent có bộ nhớ (State) và vòng lặp (Cycles).
+        <!-- LESSON 1.1 -->
+        <section id="L1.1" class="lesson-panel active prose-tech" data-index="0">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div><span class="text-xs font-bold text-blue-400">BÀI 1.1</span>
+              <h2 class="text-3xl lg:text-4xl font-extrabold mt-2">LangChain v1 Architecture — Core, Partners, Community
+                & Classic</h2>
+            </div>
+            <span class="px-3 py-1.5 rounded-full bg-slate-800 text-xs text-slate-300">Chưa hoàn thành</span>
+          </div>
+          <div class="grid lg:grid-cols-3 gap-4 mb-6">
+            <div class="callout">
+              <div class="text-xs text-slate-500">Learning objective</div>
+              <div class="font-semibold mt-1">Hiểu package boundary để biết import gì, khi nào dùng LangChain v1 và khi
+                nào đi xuống LangGraph.</div>
+            </div>
+            <div class="callout">
+              <div class="text-xs text-slate-500">Prerequisite</div>
+              <div class="font-semibold mt-1">Python cơ bản, virtualenv/pip, hiểu API key.</div>
+            </div>
+            <div class="callout success">
+              <div class="text-xs text-slate-500">Project value</div>
+              <div class="font-semibold mt-1">Đặt đúng nền tảng cho toàn bộ Personal Finance AI Assistant.</div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4 mb-6">
+            <div class="rounded-2xl border border-slate-800 p-4 bg-slate-900/50">
+              <div class="text-blue-400 font-bold">LangChain</div>
+              <p class="text-sm">High-level framework tập trung vào agents và các building blocks cho ứng dụng LLM.</p>
+            </div>
+            <div class="rounded-2xl border border-slate-800 p-4 bg-slate-900/50">
+              <div class="text-violet-400 font-bold">LangGraph</div>
+              <p class="text-sm">Low-level orchestration/runtime cho workflow có state, persistence, HITL và control
+                flow phức tạp.</p>
+            </div>
+            <div class="rounded-2xl border border-slate-800 p-4 bg-slate-900/50">
+              <div class="text-emerald-400 font-bold">langchain-classic</div>
+              <p class="text-sm">Không phải nơi để bắt đầu code mới. Chủ yếu dành cho functionality/API cũ cần
+                migration.</p>
+            </div>
+          </div>
+
+          <h2>1. Learning Objectives</h2>
+          <ul>
+            <li>Hiểu kiến trúc LangChain v1 và lý do namespace được tinh gọn.</li>
+            <li>Phân biệt LangChain high-level agent với LangGraph low-level orchestration.</li>
+            <li>Biết vì sao curriculum mới dùng <code>create_agent</code> thay vì xây hệ thống mới bằng AgentExecutor.
+            </li>
+            <li>Biết cách suy nghĩ theo “engineering building block” thay vì học thuộc class.</li>
+          </ul>
+
+          <h2>2. Setup & Installation</h2>
+          <p>LangChain hiện yêu cầu Python &gt;= 3.10. Bộ package nền của khóa học được chốt theo phiên bản đã kiểm tra
+            ngày 26/08/2026.</p>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs"
+              data-copy="code11">Copy</button>
+            <pre
+              id="code11"><code class="language-bash">python -m venv .venv
+
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+
+# macOS/Linux
+# source .venv/bin/activate
+
+python -m pip install --upgrade pip
+python -m pip install "langchain==1.3.17" "langchain-core==1.6.0" "langchain-openai==1.6.0" "python-dotenv==1.2.3"
+python -c "import langchain, langchain_core; print('LangChain:', langchain.__version__); print('Core:', langchain_core.__version__)"</code></pre>
+          </div>
+          <p class="text-xs text-slate-500">PyPI đã xác nhận LangChain 1.3.17 (25/08/2026), langchain-core 1.6.0
+            (19/08/2026), langchain-openai 1.6.0 (19/08/2026), python-dotenv 1.2.3 (16/08/2026). cite không được nhúng
+            vào HTML; xem References bên dưới.</p>
+
+          <h2>3. Theory & Official Docs</h2>
+          <p>LangChain v1 tập trung vào nền tảng production cho agents, giới thiệu <code>create_agent</code> là cách
+            chuẩn để xây agent, chuẩn hóa content blocks và tinh giản namespace; functionality legacy được chuyển sang
+            <code>langchain-classic</code>. LangChain agents được xây trên LangGraph để có durable execution, streaming,
+            HITL và persistence khi cần. citeturn268759search0turn257523view0</p>
+          <div class="callout">
+            <ul>
+              <li><a class="text-blue-400 underline" href="https://docs.langchain.com/oss/python/releases/langchain-v1"
+                  target="_blank">LangChain v1 — What's new</a></li>
+              <li><a class="text-blue-400 underline" href="https://docs.langchain.com/oss/python/migrate/langchain-v1"
+                  target="_blank">LangChain v1 migration guide</a></li>
+              <li><a class="text-blue-400 underline" href="https://docs.langchain.com/oss/python/langchain/models"
+                  target="_blank">Models</a></li>
+            </ul>
+          </div>
+
+          <h2>4. Production-oriented Demo</h2>
+          <p>Ở lesson này ta chỉ kiểm tra boundary package và tạo một model. Chưa xây agent — vì agent sẽ được học đúng
+            chỗ trong Tuần 3.</p>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs"
+              data-copy="code12">Copy</button>
+            <pre id="code12"><code class="language-python">from langchain.chat_models import init_chat_model
+
+# Model abstraction cấp cao của LangChain v1.
+# Provider cụ thể được chọn qua chuỗi "provider:model".
+model = init_chat_model(
+    "openai:gpt-5.5",
+    temperature=0,
+)
+
+response = model.invoke("Hãy giải thích LangChain v1 trong 2 câu.")
+print(response.content)</code></pre>
+          </div>
+
+          <h2>5. Pros & Cons</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="callout success"><b>Ưu điểm</b>
+              <ul>
+                <li>Import surface rõ hơn.</li>
+                <li>Model abstraction thống nhất.</li>
+                <li>Đường đi agent v1 rõ ràng.</li>
+              </ul>
+            </div>
+            <div class="callout danger"><b>Nhược điểm</b>
+              <ul>
+                <li>Code tutorial cũ dễ gây nhầm.</li>
+                <li>Package ecosystem lớn nên cần đọc migration notes.</li>
+                <li>Provider integration vẫn có khác biệt riêng.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h2>6. Alternatives</h2>
+          <ul>
+            <li>Dùng SDK provider trực tiếp như OpenAI SDK: ít abstraction hơn nhưng coupling cao hơn.</li>
+            <li>Dùng LangGraph trực tiếp cho workflow từ đầu: mạnh nhưng không cần thiết cho mọi bài toán đơn giản.</li>
+            <li>Dùng framework khác như LlamaIndex cho retrieval-centric systems.</li>
+          </ul>
+
+          <h2>7. Why / Why Not</h2>
+          <p><b>Chọn LangChain v1:</b> project của chúng ta cần chuyển từ model → prompt → structured output → retrieval
+            → tools → agent mà không thay đổi toàn bộ execution model.</p>
+          <p><b>Không học theo tutorial legacy:</b> mục tiêu là code mới, dễ maintain và ít migration debt. Khi cần hiểu
+            migration, chỉ học API cũ như context lịch sử.</p>
+
+          <h2>8. Failure Modes & Debugging</h2>
+          <ul>
+            <li><b>ImportError:</b> kiểm tra package version và import path trong docs hiện hành.</li>
+            <li><b>Model provider không resolve:</b> dùng format <code>provider:model</code> và cài integration package
+              phù hợp.</li>
+            <li><b>API key error:</b> kiểm tra environment trước khi debug LangChain.</li>
+          </ul>
+          <div class="callout danger">Debug rule: đừng “đổi code ngẫu nhiên”. In version package, kiểm tra docs của đúng
+            package/provider rồi mới sửa.</div>
+
+          <h2>9. Exercise / Project Task</h2>
+          <ol>
+            <li>Tạo repository <code>personal-finance-ai</code>.</li>
+            <li>Tạo <code>.venv</code> và cài đúng versions ở lesson.</li>
+            <li>Tạo <code>src/config.py</code> và <code>src/models.py</code>.</li>
+            <li>Chạy một câu hỏi tài chính giả lập bằng model và lưu output vào log.</li>
+          </ol>
+
+          <h2>10. Validation Checklist</h2>
+          <ul>
+            <li><label><input type="checkbox"> Python >= 3.10</label></li>
+            <li><label><input type="checkbox"> import <code>init_chat_model</code> chạy</label></li>
+            <li><label><input type="checkbox"> Model gọi thành công</label></li>
+            <li><label><input type="checkbox"> Không có secret trong source</label></li>
+            <li><label><input type="checkbox"> Commit code sau lesson</label></li>
+          </ul>
+
+          <div class="mt-8 border-t border-slate-800 pt-6">
+            <h2>Tài liệu tham khảo</h2>
+            <ul>
+              <li><a href="https://docs.langchain.com/oss/python/releases/langchain-v1" target="_blank"
+                  class="text-blue-400 underline">LangChain v1</a></li>
+              <li><a href="https://docs.langchain.com/oss/python/migrate/langchain-v1" target="_blank"
+                  class="text-blue-400 underline">Migration guide</a></li>
+              <li><a href="https://pypi.org/project/langchain/" target="_blank" class="text-blue-400 underline">PyPI —
+                  langchain</a></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- LESSON 1.2 -->
+        <section id="L1.2" class="lesson-panel prose-tech" data-index="1">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div><span class="text-xs font-bold text-blue-400">BÀI 1.2</span>
+              <h2 class="text-3xl lg:text-4xl font-extrabold mt-2">Python Environment, API Keys & Secure Environment
+                Variables</h2>
+            </div><span class="px-3 py-1.5 rounded-full bg-slate-800 text-xs text-slate-300">Chưa hoàn thành</span>
+          </div>
+          <h2>1. Learning Objectives</h2>
+          <ul>
+            <li>Tách secrets khỏi source code.</li>
+            <li>Hiểu precedence giữa environment và <code>.env</code> khi dùng python-dotenv.</li>
+            <li>Thiết lập config đủ an toàn cho local development.</li>
+            <li>Hiểu vì sao `.env` không phải secret manager production.</li>
+          </ul>
+          <h2>2. Setup & Installation</h2>
+          <p>Package chính cho lesson này: <code>python-dotenv==1.2.3</code>. PyPI ghi rõ package dùng để đọc key-value
+            từ <code>.env</code> và cảnh báo nên đưa `.env` vào `.gitignore</code> khi chứa secret.</p>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code21">Copy</button>
+            <pre id="code21"><code class="language-bash">python -m pip install "python-dotenv==1.2.3"
+
+# Tạo .env
+# OPENAI_API_KEY=sk-...
+# LANGSMITH_TRACING=true
+# LANGSMITH_API_KEY=lsv2_...
+
+echo .env &gt;&gt; .gitignore</code></pre>
+          </div>
+          <h2>3. Theory & Official Docs</h2>
+          <p>Python-dotenv có thể load giá trị từ <code>.env</code> vào <code>os.environ</code>; mặc định không override
+            biến môi trường đã tồn tại. Nhưng production nên dùng secret manager của platform thay vì commit file
+            secrets. citeturn574659view0</p>
+          <div class="callout"><a class="text-blue-400 underline" href="https://pypi.org/project/python-dotenv/"
+              target="_blank">python-dotenv — PyPI</a></div>
+          <h2>4. Production-oriented Demo</h2>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code22">Copy</button>
+            <pre id="code22"><code class="language-python">import os
+from dotenv import load_dotenv
+
+# Chỉ dùng cho local development.
+load_dotenv()
+
+api_key = os.environ.get("OPENAI_API_KEY")
+if not api_key:
+    raise RuntimeError("OPENAI_API_KEY chưa được cấu hình")
+
+# Không print API key ra terminal/log.
+print("API key đã được nạp an toàn.")</code></pre>
+          </div>
+          <h2>5. Pros & Cons</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="callout success"><b>Ưu</b>
+              <ul>
+                <li>Dễ dùng local.</li>
+                <li>Không cần hard-code.</li>
+                <li>Hỗ trợ 12-factor style.</li>
+              </ul>
+            </div>
+            <div class="callout danger"><b>Nhược</b>
+              <ul>
+                <li>.env vẫn là plaintext trên máy.</li>
+                <li>Dễ vô tình commit.</li>
+                <li>Không thay thế vault/secret manager.</li>
+              </ul>
+            </div>
+          </div>
+          <h2>6. Alternatives</h2>
+          <ul>
+            <li>Environment variables do OS/CI inject.</li>
+            <li>Vercel/Render/AWS/GCP secret stores.</li>
+            <li>Cloud secret manager hoặc Vault.</li>
+          </ul>
+          <h2>7. Why / Why Not</h2>
+          <p>Chọn <code>python-dotenv</code> ở local vì chi phí setup thấp. Không chọn nó như lớp bảo mật production vì
+            file `.env` không có lifecycle, rotation và access control tốt như secret manager.</p>
+          <h2>8. Failure Modes & Debugging</h2>
+          <ul>
+            <li><b>Key None:</b> kiểm tra tên biến, location của `.env`, process đang chạy ở thư mục nào.</li>
+            <li><b>Key leak:</b> rotate key ngay, xóa khỏi git history nếu cần, rồi đưa vào secret store.</li>
+            <li><b>CI không đọc .env:</b> inject environment variables từ CI/CD.</li>
+          </ul>
+          <h2>9. Exercise / Project Task</h2>
+          <ol>
+            <li>Tạo <code>.env.example</code> chỉ chứa tên biến.</li>
+            <li>Tạo <code>.gitignore</code> không commit <code>.env</code>.</li>
+            <li>Viết config loader fail-fast nếu thiếu key.</li>
+          </ol>
+          <h2>10. Validation Checklist</h2>
+          <ul>
+            <li><label><input type="checkbox"> `.env` nằm trong `.gitignore`</label></li>
+            <li><label><input type="checkbox"> `.env.example` không chứa secret</label></li>
+            <li><label><input type="checkbox"> App fail-fast khi thiếu key</label></li>
+          </ul>
+          <div class="mt-8 border-t border-slate-800 pt-6">
+            <h2>References</h2><a href="https://pypi.org/project/python-dotenv/" target="_blank"
+              class="text-blue-400 underline">python-dotenv</a>
+          </div>
+        </section>
+
+        <!-- LESSON 1.3 -->
+        <section id="L1.3" class="lesson-panel prose-tech" data-index="2">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div><span class="text-xs font-bold text-blue-400">BÀI 1.3</span>
+              <h2 class="text-3xl lg:text-4xl font-extrabold mt-2">Model Abstraction với <code>init_chat_model</code>
+              </h2>
+            </div><span class="px-3 py-1.5 rounded-full bg-slate-800 text-xs text-slate-300">Chưa hoàn thành</span>
+          </div>
+          <h2>1. Learning Objectives</h2>
+          <ul>
+            <li>Khởi tạo chat model bằng interface thống nhất.</li>
+            <li>Hiểu provider:model format.</li>
+            <li>Biết khi nào dùng fixed model và configurable model.</li>
+          </ul>
+          <h2>2. Setup & Installation</h2>
+          <p>OpenAI integration hiện có package <code>langchain-openai==1.6.0</code>. LangChain reference hiện đặt
+            <code>init_chat_model</code> dưới <code>langchain.chat_models</code>.
+            citeturn851539view1turn268759search6</p>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code31">Copy</button>
+            <pre
+              id="code31"><code class="language-bash">python -m pip install "langchain==1.3.17" "langchain-openai==1.6.0"</code></pre>
+          </div>
+          <h2>3. Theory & Official Docs</h2>
+          <p><code>init_chat_model</code> là factory interface cho chat models; docs hiện hỗ trợ model cố định hoặc
+            configurable model, trong đó model/provider có thể được chọn qua config. Provider prefix như
+            <code>openai:gpt-5.5</code> giúp LangChain resolve integration.
+            citeturn268759search2turn268759search4turn268759search5</p>
+          <h2>4. Production-oriented Demo</h2>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code32">Copy</button>
+            <pre id="code32"><code class="language-python">from dotenv import load_dotenv
+from langchain.chat_models import init_chat_model
+
+load_dotenv()
+
+# Fixed model: phù hợp khi production đã chọn model rõ ràng.
+model = init_chat_model(
+    "openai:gpt-5.5",
+    temperature=0,
+    timeout=60,
+    max_tokens=400,
+)
+
+answer = model.invoke("Một transaction là gì? Trả lời bằng tiếng Việt.")
+print(answer.content)</code></pre>
+          </div>
+          <h2>5. Pros & Cons</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="callout success"><b>Ưu</b>
+              <ul>
+                <li>Provider abstraction.</li>
+                <li>Đổi model ít sửa code.</li>
+                <li>API rõ ràng.</li>
+              </ul>
+            </div>
+            <div class="callout danger"><b>Nhược</b>
+              <ul>
+                <li>Capability khác nhau giữa providers.</li>
+                <li>Không phải parameter nào cũng portable.</li>
+              </ul>
+            </div>
+          </div>
+          <h2>6. Alternatives</h2>
+          <ul>
+            <li>Instantiate trực tiếp <code>ChatOpenAI</code> để dùng provider-specific features.</li>
+            <li>Dùng SDK provider trực tiếp khi cần tính năng rất đặc thù.</li>
+          </ul>
+          <h2>7. Why / Why Not</h2>
+          <p>Khóa học chọn <code>init_chat_model</code> vì project sẽ thay model theo cost/latency/capability. Chỉ dùng
+            class provider-specific khi ta thật sự cần option đặc thù không được abstraction chung phơi ra.</p>
+          <h2>8. Failure Modes & Debugging</h2>
+          <ul>
+            <li>Unknown model: kiểm tra model name trên provider docs.</li>
+            <li>Missing integration: cài <code>langchain-openai</code>.</li>
+            <li>Timeout: set <code>timeout</code> và retry ở lớp phù hợp sau này.</li>
+          </ul>
+          <h2>9. Exercise / Project Task</h2>
+          <p>Tạo <code>src/models.py</code> với một factory function <code>get_chat_model()</code>. Không hard-code API
+            key trong hàm.</p>
+          <h2>10. Validation Checklist</h2>
+          <ul>
+            <li><label><input type="checkbox"> Model init thành công</label></li>
+            <li><label><input type="checkbox"> Model được tạo qua factory</label></li>
+            <li><label><input type="checkbox"> Timeout được cấu hình</label></li>
+            <li><label><input type="checkbox"> Có provider/model config rõ ràng</label></li>
+          </ul>
+          <div class="mt-8 border-t border-slate-800 pt-6">
+            <h2>References</h2>
+            <ul>
+              <li><a href="https://docs.langchain.com/oss/python/langchain/models" target="_blank"
+                  class="text-blue-400 underline">LangChain Models</a></li>
+              <li><a href="https://reference.langchain.com/python/langchain/chat_models" target="_blank"
+                  class="text-blue-400 underline">init_chat_model API Reference</a></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- LESSON 1.4 -->
+        <section id="L1.4" class="lesson-panel prose-tech" data-index="3">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div><span class="text-xs font-bold text-blue-400">BÀI 1.4</span>
+              <h2 class="text-3xl lg:text-4xl font-extrabold mt-2">Model Configuration, Capabilities, Fallback &
+                Provider Differences</h2>
+            </div><span class="px-3 py-1.5 rounded-full bg-slate-800 text-xs text-slate-300">Chưa hoàn thành</span>
+          </div>
+          <h2>1. Learning Objectives</h2>
+          <ul>
+            <li>Biết tham số nào là portable và tham số nào provider-specific.</li>
+            <li>Thiết kế một abstraction có timeout, model profile và fallback.</li>
+            <li>Biết không được giả định mọi model hỗ trợ cùng capability.</li>
+          </ul>
+          <h2>2. Setup & Installation</h2>
+          <p>Dùng bộ package từ Chapter 1. Không cần thêm package cho demo cơ bản.</p>
+          <h2>3. Theory & Official Docs</h2>
+          <p>LangChain cho phép cấu hình model và expose schema/capabilities. Với configurable model, bạn có thể thay
+            model hoặc tham số qua <code>config</code>. Provider docs vẫn là nguồn chính để xác nhận model name và
+            capability. citeturn268759search4turn268759search5</p>
+          <h2>4. Production-oriented Demo</h2>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code41">Copy</button>
+            <pre id="code41"><code class="language-python">from dotenv import load_dotenv
+from langchain.chat_models import init_chat_model
+
+load_dotenv()
+
+# Cho phép thay model ở runtime bằng config.
+model = init_chat_model(
+    temperature=0,
+    configurable_fields=("model", "model_provider", "temperature"),
+)
+
+response = model.invoke(
+    "Hãy tóm tắt transaction: WinMart 325000 VND",
+    config={
+        "configurable": {
+            "model": "gpt-5.5",
+            "model_provider": "openai",
+            "temperature": 0,
+        }
+    },
+)
+print(response.content)</code></pre>
+          </div>
+          <div class="callout danger"><b>Production note:</b> “Fallback” không nên hiểu là cứ bắt exception rồi đổi
+            model. Phải xác định lỗi nào đáng retry/fallback và lỗi nào là permanent failure (ví dụ schema validation,
+            permission, malformed input).</div>
+          <h2>5. Pros & Cons</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="callout success"><b>Ưu</b>
+              <ul>
+                <li>Giảm vendor lock-in.</li>
+                <li>Dễ A/B model.</li>
+                <li>Hỗ trợ cost/latency strategy.</li>
+              </ul>
+            </div>
+            <div class="callout danger"><b>Nhược</b>
+              <ul>
+                <li>Capability mismatch.</li>
+                <li>Cost fallback khó dự đoán.</li>
+                <li>Output behavior không hoàn toàn đồng nhất.</li>
+              </ul>
+            </div>
+          </div>
+          <h2>6. Alternatives</h2>
+          <ul>
+            <li>Hard-code một model cho tính ổn định.</li>
+            <li>Application-level model router.</li>
+            <li>Provider gateway/AI gateway nếu hệ thống lớn.</li>
+          </ul>
+          <h2>7. Why / Why Not</h2>
+          <p>Trong project tài chính, fixed model là điểm khởi đầu tốt để debug. Configurable model phù hợp khi đã có
+            evaluation dataset và muốn so sánh model. Không nên dynamic model từ user input mà không có policy.</p>
+          <h2>8. Failure Modes & Debugging</h2>
+          <ul>
+            <li>Provider model không hỗ trợ một feature: kiểm tra official model docs.</li>
+            <li>Fallback tạo output khác schema: dùng structured output + validator ở bước sau.</li>
+            <li>Latency tăng: log provider, model, token usage và fallback frequency.</li>
+          </ul>
+          <h2>9. Exercise / Project Task</h2>
+          <p>Viết <code>ModelConfig</code> gồm <code>provider</code>, <code>model</code>, <code>temperature</code>,
+            <code>timeout</code>. Tạo hai profile: <code>cheap</code> và <code>quality</code>.</p>
+          <h2>10. Validation Checklist</h2>
+          <ul>
+            <li><label><input type="checkbox"> Có profile model</label></li>
+            <li><label><input type="checkbox"> Có timeout</label></li>
+            <li><label><input type="checkbox"> Không giả định capability giữa providers</label></li>
+            <li><label><input type="checkbox"> Có log model selection</label></li>
+          </ul>
+        </section>
+
+        <!-- LESSON 2.1 -->
+        <section id="L2.1" class="lesson-panel prose-tech" data-index="4">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div><span class="text-xs font-bold text-blue-400">BÀI 2.1</span>
+              <h2 class="text-3xl lg:text-4xl font-extrabold mt-2">Runnable & Toán tử Pipe <code>|</code></h2>
+            </div><span class="px-3 py-1.5 rounded-full bg-slate-800 text-xs text-slate-300">Chưa hoàn thành</span>
+          </div>
+          <h2>1. Learning Objectives</h2>
+          <ul>
+            <li>Hiểu Runnable là execution abstraction của LangChain.</li>
+            <li>Biết compose prompt → model → parser bằng pipe.</li>
+            <li>Phân biệt chain rõ ràng với agentic workflow.</li>
+          </ul>
+          <h2>2. Setup & Installation</h2>
+          <p>Dùng <code>langchain-core==1.6.0</code> và <code>langchain-openai==1.6.0</code>.</p>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code51">Copy</button>
+            <pre id="code51"><code class="language-python">from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain.chat_models import init_chat_model
+
+model = init_chat_model("openai:gpt-5.5", temperature=0)
+
+prompt = ChatPromptTemplate.from_template(
+    "Bạn là trợ lý tài chính. Giải thích ngắn gọn: {question}"
+)
+
+chain = prompt | model | StrOutputParser()
+
+result = chain.invoke({"question": "chi tiêu cố định là gì?"})
+print(result)</code></pre>
+          </div>
+          <h2>3. Theory & Official Docs</h2>
+          <p>Runnable là một unit of work có thể invoke, batch, stream, transform và compose. Pipe tạo một sequence
+            declarative: output của runnable trước trở thành input của runnable sau.
+            citeturn268759search3turn268759search8</p>
+          <h2>4. Production-oriented Demo</h2>
+          <p>Điểm cần nhớ: chain này deterministic hơn agent. Ta biết trước 3 bước sẽ chạy.</p>
+          <div class="callout"><code>input → prompt → model → StrOutputParser → string</code></div>
+          <h2>5. Pros & Cons</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="callout success"><b>Ưu</b>
+              <ul>
+                <li>Dễ đọc.</li>
+                <li>Dễ trace.</li>
+                <li>Dễ test từng stage.</li>
+              </ul>
+            </div>
+            <div class="callout danger"><b>Nhược</b>
+              <ul>
+                <li>Không tự quyết định tool.</li>
+                <li>Workflow branching phức tạp cần graph.</li>
+              </ul>
+            </div>
+          </div>
+          <h2>6. Alternatives</h2>
+          <ul>
+            <li>Gọi từng object bằng <code>.invoke()</code> thủ công.</li>
+            <li>Dùng custom function khi logic không cần abstraction của Runnable.</li>
+            <li>Dùng LangGraph khi flow có state/branch/persistence.</li>
+          </ul>
+          <h2>7. Why / Why Not</h2>
+          <p>Dùng pipe khi workflow có thứ tự rõ ràng. Không dùng agent chỉ để thay một pipeline 3 bước đã biết trước.
           </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-4">
-            <h4 class="font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-book-open text-sky-400"></i> Nội Dung Lý Thuyết
-            </h4>
-            <ul class="space-y-2 text-sm text-slate-300">
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Tại sao LangGraph thay thế AgentExecutor truyền thống.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Khái niệm <code>StateGraph</code>, <code>Nodes</code> (hành động) và <code>Edges</code> (luồng
-                  đi/điều kiện).</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Định nghĩa Custom Tools bằng decorator <code>@tool</code>.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Memory Persistence (Checkpointer) để lưu lịch sử hội thoại.</span>
-              </li>
-            </ul>
+          <h2>8. Failure Modes & Debugging</h2>
+          <ul>
+            <li><b>Type mismatch:</b> kiểm tra input/output từng stage.</li>
+            <li><b>Prompt key missing:</b> tên key phải khớp template variable.</li>
+            <li><b>Unexpected content:</b> inspect model response trước parser.</li>
+          </ul>
+          <h2>9. Exercise / Project Task</h2>
+          <p>Tạo chain nhận tên khoản chi và số tiền, sau đó yêu cầu model sinh một mô tả transaction ngắn.</p>
+          <h2>10. Validation Checklist</h2>
+          <ul>
+            <li><label><input type="checkbox"> chain dùng <code>|</code></label></li>
+            <li><label><input type="checkbox"> Có output parser</label></li>
+            <li><label><input type="checkbox"> Test 3 input khác nhau</label></li>
+          </ul>
+          <div class="mt-8 border-t border-slate-800 pt-6">
+            <h2>Reference</h2><a href="https://reference.langchain.com/python/langchain-core/runnables/base/Runnable"
+              target="_blank" class="text-blue-400 underline">Runnable API Reference</a>
           </div>
+        </section>
 
-          <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-            <h4 class="font-bold text-indigo-400 flex items-center gap-2 mb-3">
-              <i class="fa-solid fa-laptop-code"></i> Thực Hành Milestone 3
-            </h4>
-            <p class="text-xs text-slate-300 mb-3"><strong>Xây dựng Module: Financial Advisor Agent</strong></p>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Tạo Agent bằng LangGraph có khả năng chọn Tool linh hoạt: Tra cứu tỷ giá ngoại tệ real-time, tính toán lãi
-              suất vay, tra cứu lịch sử chi tiêu từ RAG Database, và đưa ra lời khuyên tài chính cá nhân.
-            </p>
-            <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-slate-400">
-              workflow = StateGraph(AgentState)<br>
-              workflow.add_node("agent", call_model)
+        <!-- LESSON 2.2 -->
+        <section id="L2.2" class="lesson-panel prose-tech" data-index="5">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div><span class="text-xs font-bold text-blue-400">BÀI 2.2</span>
+              <h2 class="text-3xl lg:text-4xl font-extrabold mt-2">ChatPromptTemplate & MessagesPlaceholder</h2>
+            </div><span class="px-3 py-1.5 rounded-full bg-slate-800 text-xs text-slate-300">Chưa hoàn thành</span>
+          </div>
+          <h2>1. Learning Objectives</h2>
+          <ul>
+            <li>Tách system instruction khỏi user input.</li>
+            <li>Truyền conversation history bằng MessagesPlaceholder.</li>
+            <li>Thiết kế prompt có input schema rõ.</li>
+          </ul>
+          <h2>2. Setup & Installation</h2>
+          <p>Không cần package mới ngoài bộ Chapter 1. Prompt API nằm trong <code>langchain-core</code>.</p>
+          <h2>3. Theory & Official Docs</h2>
+          <p><code>ChatPromptTemplate</code> tạo một chuỗi message từ template; <code>MessagesPlaceholder</code> cho
+            phép chèn một list messages vào vị trí được chỉ định. Placeholder có thể là optional.
+            citeturn574659search0turn574659search1</p>
+          <h2>4. Production-oriented Demo</h2>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code61">Copy</button>
+            <pre id="code61"><code class="language-python">from langchain_core.prompts import ChatPromptTemplate
+from langchain.chat_models import init_chat_model
+
+prompt = ChatPromptTemplate([
+    ("system", "Bạn là trợ lý tài chính cá nhân. Trả lời chính xác và không bịa dữ liệu."),
+    ("placeholder", "{conversation}"),
+    ("human", "{question}"),
+])
+
+model = init_chat_model("openai:gpt-5.5", temperature=0)
+
+chain = prompt | model
+
+response = chain.invoke({
+    "conversation": [
+        ("human", "Tôi đang theo dõi chi tiêu tháng 8."),
+        ("ai", "Được, tôi có thể giúp bạn phân tích theo danh mục."),
+    ],
+    "question": "Tôi nên bắt đầu từ danh mục nào?",
+})
+print(response.content)</code></pre>
+          </div>
+          <h2>5. Pros & Cons</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="callout success"><b>Ưu</b>
+              <ul>
+                <li>Prompt rõ role boundaries.</li>
+                <li>Dễ test.</li>
+                <li>Lịch sử hội thoại có cấu trúc.</li>
+              </ul>
+            </div>
+            <div class="callout danger"><b>Nhược</b>
+              <ul>
+                <li>History dài làm tăng context.</li>
+                <li>History chưa phải long-term memory.</li>
+              </ul>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- WEEK 4 -->
-      <div id="content-week4" class="tab-content hidden space-y-8">
-        <div class="border-b border-slate-700/60 pb-6">
-          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Giai đoạn 4</span>
-          <h2 class="text-2xl font-bold mt-1">Tuần 4: LangSmith Observability & Fullstack Deployment</h2>
-          <p class="text-slate-400 text-sm mt-1">Hoàn thiện ứng dụng, tracing bug và đóng gói sản phẩm.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-4">
-            <h4 class="font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-book-open text-sky-400"></i> Nội Dung Lý Thuyết
-            </h4>
-            <ul class="space-y-2 text-sm text-slate-300">
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Cấu hình <strong>LangSmith Tracing</strong>: Theo dõi latency, lượng token tiêu tốn, debug lỗi
-                  từng bước trong Chain/Graph.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Đóng gói backend với FastAPI / Streamlit.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-sky-400 font-bold">•</span>
-                <span>Tối ưu hóa chi phí API và Streaming Response cho UI.</span>
-              </li>
-            </ul>
+          <h2>6. Alternatives</h2>
+          <ul>
+            <li>Dùng tuple shorthand <code>("placeholder", "{conversation}")</code>.</li>
+            <li>Dùng <code>MessagesPlaceholder(variable_name="conversation", optional=True)</code> để explicit hơn.</li>
+            <li>Dùng plain string prompt cho một-shot task đơn giản.</li>
+          </ul>
+          <h2>7. Why / Why Not</h2>
+          <p>Prompt template là “contract” giữa application và model. Không nên ghép string bằng f-string khi
+            application có conversation history hoặc nhiều message roles.</p>
+          <h2>8. Failure Modes & Debugging</h2>
+          <ul>
+            <li>Missing placeholder key → truyền đúng dict key.</li>
+            <li>History sai dạng → kiểm tra list message representations.</li>
+            <li>Context quá dài → lesson memory/context engineering sẽ xử lý sau.</li>
+          </ul>
+          <h2>9. Exercise / Project Task</h2>
+          <p>Thiết kế prompt cho chatbot tài chính có 3 phần: system policy, conversation, câu hỏi hiện tại.</p>
+          <h2>10. Validation Checklist</h2>
+          <ul>
+            <li><label><input type="checkbox"> System prompt tách biệt</label></li>
+            <li><label><input type="checkbox"> Có MessagesPlaceholder</label></li>
+            <li><label><input type="checkbox"> Test history rỗng</label></li>
+            <li><label><input type="checkbox"> Test history có 3 messages</label></li>
+          </ul>
+          <div class="mt-8 border-t border-slate-800 pt-6">
+            <h2>Reference</h2><a
+              href="https://reference.langchain.com/python/langchain-core/prompts/chat/ChatPromptTemplate"
+              target="_blank" class="text-blue-400 underline">ChatPromptTemplate API Reference</a>
           </div>
+        </section>
 
-          <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-            <h4 class="font-bold text-indigo-400 flex items-center gap-2 mb-3">
-              <i class="fa-solid fa-laptop-code"></i> Thực Hành Milestone 4 (Final Project)
-            </h4>
-            <p class="text-xs text-slate-300 mb-3"><strong>Đóng Gói Ứng Dụng Hoàn Chỉnh</strong></p>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Gộp toàn bộ 3 module thành một ứng dụng Chatbot Web hoàn chỉnh trên Streamlit. Tích hợp dashboard theo dõi
-              log LangSmith real-time khi người dùng trò chuyện.
-            </p>
-            <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-slate-400">
-              export LANGCHAIN_TRACING_V2="true"<br>
-              export LANGCHAIN_API_KEY="ls__..."
+        <!-- LESSON 2.3 -->
+        <section id="L2.3" class="lesson-panel prose-tech" data-index="6">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div><span class="text-xs font-bold text-blue-400">BÀI 2.3</span>
+              <h2 class="text-3xl lg:text-4xl font-extrabold mt-2">Execution Methods: invoke, ainvoke, batch, abatch
+              </h2>
+            </div><span class="px-3 py-1.5 rounded-full bg-slate-800 text-xs text-slate-300">Chưa hoàn thành</span>
+          </div>
+          <h2>1. Learning Objectives</h2>
+          <ul>
+            <li>Chọn đúng execution mode cho single request và batch processing.</li>
+            <li>Hiểu async I/O và concurrency.</li>
+            <li>Biết batch mặc định có thể chạy song song, nhưng provider có thể có batch tối ưu riêng.</li>
+          </ul>
+          <h2>2. Setup & Installation</h2>
+          <p>Dùng package Chapter 1–2. Không thêm dependency.</p>
+          <h2>3. Theory & Official Docs</h2>
+          <p>Runnable expose <code>invoke/ainvoke</code>, <code>batch/abatch</code> và <code>stream/astream</code>.
+            Reference mô tả batch mặc định có thể gọi invoke song song bằng thread pool; async dùng
+            <code>asyncio.gather</code> trong default implementation. citeturn268759search3</p>
+          <h2>4. Production-oriented Demo</h2>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code71">Copy</button>
+            <pre id="code71"><code class="language-python">import asyncio
+from langchain.chat_models import init_chat_model
+
+model = init_chat_model("openai:gpt-5.5", temperature=0)
+
+# 1 request
+single = model.invoke("Tóm tắt: ăn trưa 120000 VND")
+print(single.content)
+
+# Nhiều request trong cùng một chain/model.
+inputs = [
+    "ăn trưa 120000 VND",
+    "đi taxi 85000 VND",
+    "mua sách 350000 VND",
+]
+results = model.batch(inputs)
+for item in results:
+    print(item.content)
+
+async def main() -> None:
+    outputs = await model.abatch(inputs)
+    for item in outputs:
+        print(item.content)
+
+asyncio.run(main())</code></pre>
+          </div>
+          <h2>5. Pros & Cons</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="callout success"><b>Ưu</b>
+              <ul>
+                <li>Đơn giản.</li>
+                <li>Tận dụng concurrency.</li>
+                <li>API thống nhất.</li>
+              </ul>
+            </div>
+            <div class="callout danger"><b>Nhược</b>
+              <ul>
+                <li>Batch lớn có thể đụng rate limit.</li>
+                <li>Thứ tự kết quả và error handling phải được hiểu rõ.</li>
+              </ul>
             </div>
           </div>
+          <h2>6. Alternatives</h2>
+          <ul>
+            <li>Provider batch API nếu provider hỗ trợ hiệu quả hơn.</li>
+            <li>Job queue cho batch hàng nghìn documents.</li>
+            <li>Async web framework cho nhiều request concurrent.</li>
+          </ul>
+          <h2>7. Why / Why Not</h2>
+          <p>Đừng gọi <code>invoke()</code> trong vòng lặp hàng trăm lần nếu request độc lập. Hãy cân nhắc
+            <code>batch/abatch</code>, nhưng luôn thêm concurrency limit và retry policy khi đi production.</p>
+          <h2>8. Failure Modes & Debugging</h2>
+          <ul>
+            <li>Rate limit → giảm concurrency.</li>
+            <li>Timeout → cấu hình timeout và retry.</li>
+            <li>Partial failure → thiết kế mapping input → result và ghi nhận failure riêng.</li>
+          </ul>
+          <h2>9. Exercise / Project Task</h2>
+          <p>Tạo 20 transaction giả lập, dùng <code>batch()</code> để classify category. Đo tổng runtime so với vòng lặp
+            <code>invoke()</code>.</p>
+          <h2>10. Validation Checklist</h2>
+          <ul>
+            <li><label><input type="checkbox"> Đã chạy invoke</label></li>
+            <li><label><input type="checkbox"> Đã chạy batch</label></li>
+            <li><label><input type="checkbox"> Đã chạy async</label></li>
+            <li><label><input type="checkbox"> Đã ghi nhận latency</label></li>
+          </ul>
+          <div class="mt-8 border-t border-slate-800 pt-6">
+            <h2>Reference</h2><a href="https://reference.langchain.com/python/langchain-core/runnables/base/Runnable"
+              target="_blank" class="text-blue-400 underline">Runnable API Reference</a>
+          </div>
+        </section>
+
+        <!-- LESSON 2.4 -->
+        <section id="L2.4" class="lesson-panel prose-tech" data-index="7">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div><span class="text-xs font-bold text-blue-400">BÀI 2.4</span>
+              <h2 class="text-3xl lg:text-4xl font-extrabold mt-2">stream, astream & Streaming Tokens</h2>
+            </div><span class="px-3 py-1.5 rounded-full bg-slate-800 text-xs text-slate-300">Chưa hoàn thành</span>
+          </div>
+          <h2>1. Learning Objectives</h2>
+          <ul>
+            <li>Hiểu streaming là delivery mode, không phải “model thông minh hơn”.</li>
+            <li>Hiển thị token/chunk khi model đang generate.</li>
+            <li>Phân biệt sync và async streaming.</li>
+          </ul>
+          <h2>2. Setup & Installation</h2>
+          <p>Dùng package hiện hành trong Chapter 1. Provider/model phải hỗ trợ streaming phù hợp.</p>
+          <h2>3. Theory & Official Docs</h2>
+          <p>Runnable expose <code>stream</code> và <code>astream</code> để stream output khi có thể; một Runnable có
+            thể override để bắt đầu trả dữ liệu trước khi hoàn tất. citeturn268759search3</p>
+          <h2>4. Production-oriented Demo</h2>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code81">Copy</button>
+            <pre id="code81"><code class="language-python">from langchain.chat_models import init_chat_model
+
+model = init_chat_model("openai:gpt-5.5", temperature=0)
+
+print("Assistant: ", end="", flush=True)
+for chunk in model.stream("Hãy giải thích RAG trong 5 câu."):
+    # Với chat models, chunk thường mang nội dung dạng message chunk.
+    text = getattr(chunk, "text", "")
+    if text:
+        print(text, end="", flush=True)
+print()</code></pre>
+          </div>
+          <h2>5. Pros & Cons</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="callout success"><b>Ưu</b>
+              <ul>
+                <li>UX tốt hơn.</li>
+                <li>Time-to-first-token thấp hơn về cảm nhận.</li>
+                <li>Hữu ích cho chat UI.</li>
+              </ul>
+            </div>
+            <div class="callout danger"><b>Nhược</b>
+              <ul>
+                <li>UI/transport phức tạp hơn.</li>
+                <li>Không đồng nghĩa giảm total latency.</li>
+                <li>Need careful buffering/reconnect.</li>
+              </ul>
+            </div>
+          </div>
+          <h2>6. Alternatives</h2>
+          <ul>
+            <li>Chờ full response rồi render.</li>
+            <li>Event streaming ở layer web backend.</li>
+            <li>Streaming events để quan sát intermediate steps trong workflow phức tạp.</li>
+          </ul>
+          <h2>7. Why / Why Not</h2>
+          <p>Chatbot sản phẩm cuối nên streaming. Tuy nhiên background job như index tài liệu có thể không cần
+            streaming.</p>
+          <h2>8. Failure Modes & Debugging</h2>
+          <ul>
+            <li>No chunks → kiểm tra model/provider streaming support.</li>
+            <li>UI đơ → backend phải flush/send chunks đúng protocol.</li>
+            <li>Text bị lặp → kiểm tra cách frontend append chunks.</li>
+          </ul>
+          <h2>9. Exercise / Project Task</h2>
+          <p>Tạo CLI chat đơn giản hiển thị token/chunk ngay khi có dữ liệu. Sau đó chuẩn bị layer function để frontend
+            có thể nhận stream.</p>
+          <h2>10. Validation Checklist</h2>
+          <ul>
+            <li><label><input type="checkbox"> Đã chạy <code>stream()</code></label></li>
+            <li><label><input type="checkbox"> Hiểu chunk là gì</label></li>
+            <li><label><input type="checkbox"> Đã phân biệt total latency và TTFT</label></li>
+          </ul>
+          <div class="mt-8 border-t border-slate-800 pt-6">
+            <h2>Reference</h2><a href="https://reference.langchain.com/python/langchain-core/runnables/base/Runnable"
+              target="_blank" class="text-blue-400 underline">Runnable — stream / astream</a>
+          </div>
+        </section>
+
+        <!-- LESSON 2.5 -->
+        <section id="L2.5" class="lesson-panel prose-tech" data-index="8">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div><span class="text-xs font-bold text-blue-400">BÀI 2.5</span>
+              <h2 class="text-3xl lg:text-4xl font-extrabold mt-2">StrOutputParser, Message Handling & Content Blocks
+              </h2>
+            </div><span class="px-3 py-1.5 rounded-full bg-slate-800 text-xs text-slate-300">Chưa hoàn thành</span>
+          </div>
+          <h2>1. Learning Objectives</h2>
+          <ul>
+            <li>Biết khi nào cần convert AIMessage thành string.</li>
+            <li>Hiểu message object không chỉ là string.</li>
+            <li>Biết content blocks là abstraction hiện đại cho provider features.</li>
+          </ul>
+          <h2>2. Setup & Installation</h2>
+          <p>Dùng <code>langchain-core==1.6.0</code> và <code>langchain==1.3.17</code>.</p>
+          <h2>3. Theory & Official Docs</h2>
+          <p><code>StrOutputParser</code> giúp chain trả về text thay vì message object. LangChain v1 cũng giới thiệu
+            <code>content_blocks</code> để cung cấp một cách truy cập thống nhất hơn tới các tính năng hiện đại của LLM
+            giữa providers. citeturn268759search0</p>
+          <h2>4. Production-oriented Demo</h2>
+          <div class="code-wrap"><button class="copy-btn px-3 py-1.5 rounded-lg bg-slate-700 text-xs"
+              data-copy="code91">Copy</button>
+            <pre id="code91"><code class="language-python">from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain.chat_models import init_chat_model
+
+prompt = ChatPromptTemplate.from_template(
+    "Tóm tắt giao dịch sau trong một câu: {transaction}"
+)
+model = init_chat_model("openai:gpt-5.5", temperature=0)
+
+# Chuỗi này trả về string.
+chain = prompt | model | StrOutputParser()
+
+summary = chain.invoke({
+    "transaction": "WinMart, 325000 VND, thanh toán bằng thẻ MB"
+})
+print(type(summary).__name__)
+print(summary)
+
+# Với message object, có thể inspect content / metadata.
+message = model.invoke("Trả lời ngắn: 2+2 bằng bao nhiêu?")
+print(message.content)</code></pre>
+          </div>
+          <h2>5. Pros & Cons</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="callout success"><b>Ưu</b>
+              <ul>
+                <li>Output sạch cho downstream string processing.</li>
+                <li>Message objects giữ metadata hữu ích.</li>
+                <li>Content blocks giúp provider differences dễ quản lý hơn.</li>
+              </ul>
+            </div>
+            <div class="callout danger"><b>Nhược</b>
+              <ul>
+                <li>Convert quá sớm có thể làm mất metadata.</li>
+                <li>Code generic phải hiểu content shape hiện tại.</li>
+              </ul>
+            </div>
+          </div>
+          <h2>6. Alternatives</h2>
+          <ul>
+            <li>Giữ <code>AIMessage</code> đến cuối pipeline.</li>
+            <li>Dùng structured output khi downstream cần schema.</li>
+            <li>Inspect <code>content_blocks</code> khi cần reasoning/citations/tool content theo capability.</li>
+          </ul>
+          <h2>7. Why / Why Not</h2>
+          <p>Trong app tài chính, đừng convert message thành string quá sớm nếu bạn còn cần metadata, response id hoặc
+            các content block khác. Convert ở boundary cuối của một nhánh xử lý text.</p>
+          <h2>8. Failure Modes & Debugging</h2>
+          <ul>
+            <li><b>AttributeError:</b> kiểm tra object là string hay AIMessage.</li>
+            <li><b>Missing content:</b> inspect object representation và provider behavior.</li>
+            <li><b>Unexpected structured content:</b> đừng giả định mọi provider trả content là plain string.</li>
+          </ul>
+          <h2>9. Exercise / Project Task</h2>
+          <p>Viết pipeline nhận transaction → model → string summary. Sau đó viết một pipeline thứ hai giữ lại message
+            object để log metadata.</p>
+          <h2>10. Validation Checklist</h2>
+          <ul>
+            <li><label><input type="checkbox"> Biết AIMessage khác string</label></li>
+            <li><label><input type="checkbox"> Dùng StrOutputParser đúng chỗ</label></li>
+            <li><label><input type="checkbox"> Hiểu content blocks ở mức concept</label></li>
+          </ul>
+          <div class="mt-8 border-t border-slate-800 pt-6">
+            <h2>References</h2>
+            <ul>
+              <li><a href="https://docs.langchain.com/oss/python/releases/langchain-v1" target="_blank"
+                  class="text-blue-400 underline">LangChain v1 — Standard content blocks</a></li>
+              <li><a href="https://reference.langchain.com/python/langchain-core/runnables/base/Runnable"
+                  target="_blank" class="text-blue-400 underline">Runnable Reference</a></li>
+            </ul>
+          </div>
+        </section>
+
+        <div id="tabArea" class="mt-8 border-t border-slate-800 pt-6">
+          <div class="flex flex-wrap gap-2 mb-5">
+            <button class="tab-btn active px-4 py-2 rounded-lg bg-slate-800 text-sm" data-tab="detail">Bài học chi
+              tiết</button>
+            <button class="tab-btn px-4 py-2 rounded-lg bg-slate-800 text-sm" data-tab="refs">Reference nhanh</button>
+            <button class="tab-btn px-4 py-2 rounded-lg bg-slate-800 text-sm" data-tab="project">Project Task</button>
+          </div>
+          <div id="tab-detail" class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 text-sm text-slate-300">
+            Hãy học lesson đang active ở phía trên. Bạn có thể click lesson trong sidebar để chuyển bài.</div>
+          <div id="tab-refs"
+            class="hidden rounded-2xl border border-slate-800 bg-slate-900/40 p-5 text-sm text-slate-300">Official docs
+            được nhúng trong từng lesson. Các nguồn chính: LangChain v1, Models, Runnable, ChatPromptTemplate, PyPI.
+          </div>
+          <div id="tab-project"
+            class="hidden rounded-2xl border border-slate-800 bg-slate-900/40 p-5 text-sm text-slate-300">Mọi exercise
+            của Chapter 1–2 đều hướng tới module Smart Expense Parser và execution pipeline cho Personal Finance AI
+            Assistant.</div>
+        </div>
+
+        <div class="mt-8 flex items-center justify-between gap-3 border-t border-slate-800 pt-6">
+          <button id="prevBtn"
+            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm disabled:opacity-40"><i
+              class="fa-solid fa-arrow-left mr-2"></i>Bài trước</button>
+          <button id="completeBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold"><i
+              class="fa-solid fa-check mr-2"></i>Đánh dấu hoàn thành & Bài tiếp theo</button>
+          <button id="nextBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">Bài tiếp theo<i
+              class="fa-solid fa-arrow-right ml-2"></i></button>
         </div>
       </div>
+    </main>
+  </div>
 
-    </div>
-
-    <!-- Tech Stack Checklist -->
-    <div class="glass-panel p-6 rounded-2xl">
-      <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
-        <i class="fa-solid fa-boxes-stacked text-indigo-400"></i> Bộ Thư Viện Cần Cài Đặt (Tech Stack 2026)
-      </h3>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-xs text-slate-300">
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">langchain-core</div>
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">langchain-openai</div>
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">langgraph</div>
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">langchain-community</div>
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">chromadb / qdrant-client</div>
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">rank_bm25</div>
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">pydantic</div>
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">streamlit / fastapi</div>
-      </div>
-    </div>
-
-  </main>
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js"></script>
   <script>
-    function switchTab(weekId) {
-      // Hide all contents
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    const STORAGE_KEY = 'lc_elearning_progress_v1';
+    const lessons = [...document.querySelectorAll('.lesson-panel')].map(x => x.id);
+    const buttons = [...document.querySelectorAll('.lesson-btn')];
+    const checks = [...document.querySelectorAll('.lesson-check')];
 
-      // Remove active style from all buttons
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('active', 'text-white');
-        btn.classList.add('text-slate-400');
-      });
-
-      // Show selected content
-      document.getElementById('content-' + weekId).classList.remove('hidden');
-
-      // Set active button style
-      const activeBtn = document.getElementById('tab-' + weekId);
-      activeBtn.classList.add('active', 'text-white');
-      activeBtn.classList.remove('text-slate-400');
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
     }
+    let state = loadState();
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function updateProgress() {
+      const done = checks.filter(c => state[c.dataset.id]).length;
+      const pct = Math.round(done / lessons.length * 100);
+      document.getElementById('progressText').textContent = pct + '%';
+      document.getElementById('countText').textContent = `${done} / ${lessons.length} bài hoàn thành`;
+      document.getElementById('progressBar').style.width = pct + '%';
+      checks.forEach(c => c.checked = !!state[c.dataset.id]);
+    }
+
+    function showLesson(id) {
+      document.querySelectorAll('.lesson-panel').forEach(p => p.classList.toggle('active', p.id === id));
+      buttons.forEach(b => b.classList.toggle('active', b.dataset.target === id));
+      const idx = lessons.indexOf(id);
+      document.getElementById('prevBtn').disabled = idx <= 0;
+      document.getElementById('nextBtn').disabled = idx >= lessons.length - 1;
+      document.getElementById('tab-detail').textContent = `Lesson ${id} đang được mở. Hãy hoàn thành phần lý thuyết, demo, exercise và validation checklist của bài.`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      state.active = id; saveState();
+    }
+
+    buttons.forEach(b => b.addEventListener('click', (e) => {
+      if (e.target.closest('input')) return;
+      showLesson(b.dataset.target);
+    }));
+
+    checks.forEach(c => c.addEventListener('change', () => {
+      state[c.dataset.id] = c.checked;
+      saveState(); updateProgress();
+    }));
+
+    document.getElementById('completeBtn').addEventListener('click', () => {
+      const active = state.active || 'L1.1';
+      state[active] = true;
+      saveState(); updateProgress();
+      const idx = lessons.indexOf(active);
+      if (idx < lessons.length - 1) showLesson(lessons[idx + 1]);
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      const idx = lessons.indexOf(state.active || 'L1.1');
+      if (idx > 0) showLesson(lessons[idx - 1]);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const idx = lessons.indexOf(state.active || 'L1.1');
+      if (idx < lessons.length - 1) showLesson(lessons[idx + 1]);
+    });
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const el = document.getElementById(btn.dataset.copy);
+        const code = el.innerText;
+        try { await navigator.clipboard.writeText(code); btn.textContent = 'Đã copy'; setTimeout(() => btn.textContent = 'Copy', 1200); }
+        catch { btn.textContent = 'Copy lỗi'; setTimeout(() => btn.textContent = 'Copy', 1200); }
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('[id^="tab-"]').forEach(x => x.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    updateProgress();
+    showLesson(state.active && lessons.includes(state.active) ? state.active : 'L1.1');
+    Prism.highlightAll();
   </script>
 </body>
 
