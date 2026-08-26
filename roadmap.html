@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lộ Trình Học LangChain Thực Chiến</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      border-color: #818cf8;
+      color: #ffffff;
+    }
+
+    .step-card {
+      transition: all 0.3s ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-4px);
+      border-color: #6366f1;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen pb-12">
+
+  <!-- Header Section -->
+  <header class="max-w-6xl mx-auto px-6 pt-12 pb-8 text-center">
+    <span
+      class="px-4 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 mb-4 inline-block">
+      <i class="fa-solid fa-graduation-cap mr-2"></i> Lộ Trình Học Lập Trình AI Thực Chiến
+    </span>
+    <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
+      Lộ Trình Học <span class="gradient-text">LangChain</span>
+    </h1>
+    <p class="text-slate-400 max-w-2xl mx-auto text-base md:text-lg">
+      Học chuẩn kiến trúc LangChain mới nhất kết hợp xây dựng dự án thực tế: <strong class="text-slate-200">Personal
+        Finance & Document AI Assistant</strong>.
+    </p>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-6">
+
+    <!-- Overview Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <div class="glass-panel p-6 rounded-2xl">
+        <div class="w-12 h-12 bg-sky-500/10 rounded-xl flex items-center justify-center text-sky-400 mb-4">
+          <i class="fa-solid fa-layer-group text-xl"></i>
+        </div>
+        <h3 class="font-bold text-lg mb-2">Kiến Trúc Mới Nhất</h3>
+        <p class="text-sm text-slate-400">Tập trung vào LCEL (LangChain Expression Language), Runnable, Pydantic
+          Structured Output và LangGraph thay vì các Class AgentExecutor legacy cũ.</p>
+      </div>
+      <div class="glass-panel p-6 rounded-2xl">
+        <div class="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-400 mb-4">
+          <i class="fa-solid fa-code-branch text-xl"></i>
+        </div>
+        <h3 class="font-bold text-lg mb-2">Học Qua Dự Án (Project-Based)</h3>
+        <p class="text-sm text-slate-400">Xây dựng từng module ứng dụng mỗi tuần: Phân loại giao dịch tài chính
+          $\rightarrow$ RAG hóa đơn/sách $\rightarrow$ Agent tự động hoá công việc.</p>
+      </div>
+      <div class="glass-panel p-6 rounded-2xl">
+        <div class="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-400 mb-4">
+          <i class="fa-solid fa-rocket text-xl"></i>
+        </div>
+        <h3 class="font-bold text-lg mb-2">Production Ready</h3>
+        <p class="text-sm text-slate-400">Tối ưu hóa performance, tích hợp LangSmith để giám sát (Observability),
+          tracing bug và chuẩn bị sẵn sàng đẩy ứng dụng lên Cloud.</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-3 mb-8 justify-center">
+      <button onclick="switchTab('week1')" id="tab-week1"
+        class="tab-btn active px-6 py-3 rounded-xl border border-slate-700 font-semibold text-sm transition-all duration-300">
+        Tuần 1: Core & LCEL
+      </button>
+      <button onclick="switchTab('week2')" id="tab-week2"
+        class="tab-btn px-6 py-3 rounded-xl border border-slate-700 font-semibold text-sm text-slate-400 hover:text-white transition-all duration-300">
+        Tuần 2: Advanced RAG
+      </button>
+      <button onclick="switchTab('week3')" id="tab-week3"
+        class="tab-btn px-6 py-3 rounded-xl border border-slate-700 font-semibold text-sm text-slate-400 hover:text-white transition-all duration-300">
+        Tuần 3: LangGraph & Agents
+      </button>
+      <button onclick="switchTab('week4')" id="tab-week4"
+        class="tab-btn px-6 py-3 rounded-xl border border-slate-700 font-semibold text-sm text-slate-400 hover:text-white transition-all duration-300">
+        Tuần 4: LangSmith & UI Deploy
+      </button>
+    </div>
+
+    <!-- Tab Content Area -->
+    <div class="glass-panel p-8 rounded-3xl mb-12">
+
+      <!-- WEEK 1 -->
+      <div id="content-week1" class="tab-content space-y-8">
+        <div class="border-b border-slate-700/60 pb-6">
+          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Giai đoạn 1</span>
+          <h2 class="text-2xl font-bold mt-1">Tuần 1: Cốt Lõi LangChain Mới & LCEL</h2>
+          <p class="text-slate-400 text-sm mt-1">Nắm vững tư duy Pipe line (|) và Structured Output bằng Pydantic.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <h4 class="font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-book-open text-sky-400"></i> Nội Dung Lý Thuyết
+            </h4>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Cài đặt gói chuẩn: <code>langchain-core</code>, <code>langchain-openai</code>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Hiểu về <strong>LCEL (LangChain Expression Language)</strong>: Cú pháp
+                  <code>chain = prompt | model | parser</code>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Thao tác với <code>ChatPromptTemplate</code>, <code>MessagesPlaceholder</code>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Trích xuất dữ liệu chuẩn bằng <code>with_structured_output(PydanticModel)</code>.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+            <h4 class="font-bold text-indigo-400 flex items-center gap-2 mb-3">
+              <i class="fa-solid fa-laptop-code"></i> Thực Hành Milestone 1
+            </h4>
+            <p class="text-xs text-slate-300 mb-3"><strong>Xây dựng Module: Smart Expense Parser</strong></p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Viết một Chain nhận vào tin nhắn SMS/Bank notification (VD: <i>"Thanh toan 55k tai Highlands Coffee lúc
+                8h"</i>), tự động phân tích và trả về đối tượng JSON gồm: <code>amount</code>, <code>category</code>,
+              <code>vendor</code>, <code>transaction_type</code>.
+            </p>
+            <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-slate-400">
+              chain = prompt | llm.with_structured_output(ExpenseData)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 2 -->
+      <div id="content-week2" class="tab-content hidden space-y-8">
+        <div class="border-b border-slate-700/60 pb-6">
+          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Giai đoạn 2</span>
+          <h2 class="text-2xl font-bold mt-1">Tuần 2: Advanced RAG Architecture</h2>
+          <p class="text-slate-400 text-sm mt-1">Xây dựng bộ tra cứu tri thức nâng cao chuẩn Production.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <h4 class="font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-book-open text-sky-400"></i> Nội Dung Lý Thuyết
+            </h4>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Tối ưu Chunking: Semantic Chunking & Parent-Document Retriever.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span><strong>Hybrid Search</strong>: Kết hợp BM25 (Keyword) + Vector Search (Chroma/Qdrant) bằng
+                  <code>EnsembleRetriever</code>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Kỹ thuật <strong>RRF (Reciprocal Rank Fusion)</strong> & <strong>Reranking</strong> (sử dụng
+                  <code>bge-reranker</code> hoặc <code>CohereRerank</code>).</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+            <h4 class="font-bold text-indigo-400 flex items-center gap-2 mb-3">
+              <i class="fa-solid fa-laptop-code"></i> Thực Hành Milestone 2
+            </h4>
+            <p class="text-xs text-slate-300 mb-3"><strong>Xây dựng Module: Financial Document Engine</strong></p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Nạp tài liệu sao kê, hợp đồng tài chính PDF vào hệ thống. Sử dụng Hybrid Search + Reranker để khi người
+              dùng hỏi các chi tiết nhỏ (mã số, số tiền) hoặc ngữ nghĩa chung, hệ thống vẫn tra cứu chính xác 100%.
+            </p>
+            <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-slate-400">
+              ensemble_retriever = EnsembleRetriever(retrievers=[bm25, vectorstore])
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 3 -->
+      <div id="content-week3" class="tab-content hidden space-y-8">
+        <div class="border-b border-slate-700/60 pb-6">
+          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Giai đoạn 3</span>
+          <h2 class="text-2xl font-bold mt-1">Tuần 3: Multi-Step Agents với LangGraph</h2>
+          <p class="text-slate-400 text-sm mt-1">Chuyển đổi sang kiến trúc Agent có bộ nhớ (State) và vòng lặp (Cycles).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <h4 class="font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-book-open text-sky-400"></i> Nội Dung Lý Thuyết
+            </h4>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Tại sao LangGraph thay thế AgentExecutor truyền thống.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Khái niệm <code>StateGraph</code>, <code>Nodes</code> (hành động) và <code>Edges</code> (luồng
+                  đi/điều kiện).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Định nghĩa Custom Tools bằng decorator <code>@tool</code>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Memory Persistence (Checkpointer) để lưu lịch sử hội thoại.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+            <h4 class="font-bold text-indigo-400 flex items-center gap-2 mb-3">
+              <i class="fa-solid fa-laptop-code"></i> Thực Hành Milestone 3
+            </h4>
+            <p class="text-xs text-slate-300 mb-3"><strong>Xây dựng Module: Financial Advisor Agent</strong></p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Tạo Agent bằng LangGraph có khả năng chọn Tool linh hoạt: Tra cứu tỷ giá ngoại tệ real-time, tính toán lãi
+              suất vay, tra cứu lịch sử chi tiêu từ RAG Database, và đưa ra lời khuyên tài chính cá nhân.
+            </p>
+            <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-slate-400">
+              workflow = StateGraph(AgentState)<br>
+              workflow.add_node("agent", call_model)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 4 -->
+      <div id="content-week4" class="tab-content hidden space-y-8">
+        <div class="border-b border-slate-700/60 pb-6">
+          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Giai đoạn 4</span>
+          <h2 class="text-2xl font-bold mt-1">Tuần 4: LangSmith Observability & Fullstack Deployment</h2>
+          <p class="text-slate-400 text-sm mt-1">Hoàn thiện ứng dụng, tracing bug và đóng gói sản phẩm.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <h4 class="font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-book-open text-sky-400"></i> Nội Dung Lý Thuyết
+            </h4>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Cấu hình <strong>LangSmith Tracing</strong>: Theo dõi latency, lượng token tiêu tốn, debug lỗi
+                  từng bước trong Chain/Graph.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Đóng gói backend với FastAPI / Streamlit.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold">•</span>
+                <span>Tối ưu hóa chi phí API và Streaming Response cho UI.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+            <h4 class="font-bold text-indigo-400 flex items-center gap-2 mb-3">
+              <i class="fa-solid fa-laptop-code"></i> Thực Hành Milestone 4 (Final Project)
+            </h4>
+            <p class="text-xs text-slate-300 mb-3"><strong>Đóng Gói Ứng Dụng Hoàn Chỉnh</strong></p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Gộp toàn bộ 3 module thành một ứng dụng Chatbot Web hoàn chỉnh trên Streamlit. Tích hợp dashboard theo dõi
+              log LangSmith real-time khi người dùng trò chuyện.
+            </p>
+            <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-slate-400">
+              export LANGCHAIN_TRACING_V2="true"<br>
+              export LANGCHAIN_API_KEY="ls__..."
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tech Stack Checklist -->
+    <div class="glass-panel p-6 rounded-2xl">
+      <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-boxes-stacked text-indigo-400"></i> Bộ Thư Viện Cần Cài Đặt (Tech Stack 2026)
+      </h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-xs text-slate-300">
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">langchain-core</div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">langchain-openai</div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">langgraph</div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">langchain-community</div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">chromadb / qdrant-client</div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">rank_bm25</div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">pydantic</div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">streamlit / fastapi</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function switchTab(weekId) {
+      // Hide all contents
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+
+      // Remove active style from all buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'text-white');
+        btn.classList.add('text-slate-400');
+      });
+
+      // Show selected content
+      document.getElementById('content-' + weekId).classList.remove('hidden');
+
+      // Set active button style
+      const activeBtn = document.getElementById('tab-' + weekId);
+      activeBtn.classList.add('active', 'text-white');
+      activeBtn.classList.remove('text-slate-400');
+    }
+  </script>
+</body>
+
+</html>
