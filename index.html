@@ -3750,7 +3750,6 @@ const State = {
   completed: {},              // { "1.1": true, ... }
   openWeeks: {"w1":true},
   openChapters: {"c1":true, "c2":true},
-  storageReady: false,
 };
 
 const TABS = [
@@ -3761,24 +3760,23 @@ const TABS = [
   {key:"checklist", label:"Checklist"},
 ];
 
-async function loadProgress(){
+const PROGRESS_STORAGE_KEY = "finance-assistant-course:progress";
+
+function loadProgress(){
   try{
-    const res = await window.storage.get("finance-assistant-course:progress", false);
-    if(res && res.value){
-      const parsed = JSON.parse(res.value);
+    const savedProgress = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if(savedProgress){
+      const parsed = JSON.parse(savedProgress);
       State.completed = parsed.completed || {};
     }
-  }catch(e){ /* chưa có dữ liệu lưu trước đó — bình thường ở lần dùng đầu tiên */ }
-  State.storageReady = true;
+  }catch(e){
+    console.error("Không tải được tiến độ đã lưu:", e);
+  }
 }
 
-async function saveProgress(){
+function saveProgress(){
   try{
-    await window.storage.set(
-      "finance-assistant-course:progress",
-      JSON.stringify({completed: State.completed}),
-      false
-    );
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({completed: State.completed}));
   }catch(e){ console.error("Không lưu được tiến độ:", e); }
 }
 
@@ -3928,9 +3926,9 @@ function renderMain(){
 
 function setTab(key){ State.activeTab = key; renderMain(); }
 
-async function toggleComplete(id){
+function toggleComplete(id){
   State.completed[id] = !State.completed[id];
-  await saveProgress();
+  saveProgress();
   renderSidebar();
   renderMain();
 }
@@ -4141,8 +4139,8 @@ checklist:`
 /* ============================================================
    BOOT — chạy sau khi toàn bộ LESSON_CONTENT đã được định nghĩa
    ============================================================ */
-(async function init(){
-  await loadProgress();
+(function init(){
+  loadProgress();
   State.currentLessonId = "1.1"; // mở bài đầu tiên có nội dung theo mặc định
   renderSidebar();
   renderMain();
